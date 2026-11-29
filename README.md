@@ -9,10 +9,10 @@ Save editor for **Zelda: Ocarina of Time (2026 Remake)**.
 
 ## How to use
 
-1. Download **[Zelda-Ocarina-of-Time-2026-Remake-Save-Editor.html](Zelda-Ocarina-of-Time-2026-Remake-Save-Editor.html)** and open it in your browser.
-2. Close the game and click **Select the save folder**.
-3. Pick the slot, edit and click **Save** (your originals are backed up automatically).
-4. Copy the edited files into the folder the editor shows.
+1. Close the game and **turn off cloud saves** (e.g. Steam Cloud), or the old save comes back.
+2. Find your `save` folder and **copy it somewhere safe** (backup).
+3. Open **[Zelda-Ocarina-of-Time-2026-Remake-Save-Editor.html](Zelda-Ocarina-of-Time-2026-Remake-Save-Editor.html)** in your browser, select the `save` folder, edit and click **Save**.
+4. Paste the downloaded `progress.sav` and `caption.sav` into the folder the editor shows (**Replace**). Check that "Date modified" shows the current time.
 
 Edits rupees, hearts, magic, items, songs, ammo, bags, bottles, keys, places, records and every save flag. English and Portuguese.
 
@@ -27,10 +27,10 @@ MIT License — free to modify and share, **keeping the credit to the author**.
 Editor de save do **Zelda: Ocarina of Time (Remake 2026)**.
 **Aceita saves de qualquer versão: Windows, Linux, emuladores e video games.**
 
-1. Baixe o **[Zelda-Ocarina-of-Time-2026-Remake-Save-Editor.html](Zelda-Ocarina-of-Time-2026-Remake-Save-Editor.html)** e abra no navegador.
-2. Feche o jogo e clique em **Selecionar a pasta save**.
-3. Escolha o slot, edite e clique em **Salvar** (os originais são guardados automaticamente).
-4. Copie os arquivos editados para a pasta que o editor mostra.
+1. Feche o jogo e **desligue o save na nuvem** (ex.: Steam Cloud), senão o save antigo volta.
+2. Encontre sua pasta `save` e **copie para um lugar seguro** (backup).
+3. Abra o **[Zelda-Ocarina-of-Time-2026-Remake-Save-Editor.html](Zelda-Ocarina-of-Time-2026-Remake-Save-Editor.html)** no navegador, selecione a pasta `save`, edite e clique em **Salvar**.
+4. Cole o `progress.sav` e o `caption.sav` baixados na pasta que o editor mostra (**Substituir**). Confira se a "Data de modificação" mostra o horário atual.
 
 Edita rupias, corações, magia, itens, canções, munição, bolsas, garrafas, chaves, locais, recordes e todas as flags do save. Inglês e português.
 

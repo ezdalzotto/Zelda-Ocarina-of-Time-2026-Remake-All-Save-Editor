@@ -116,7 +116,7 @@ header.top{flex-wrap:nowrap}
 <body>
 <header class="top">
   <svg class="tri" viewBox="0 0 60 52" aria-hidden="true"><g fill="#e2c27a"><path d="M30 0 45 26H15z"/><path d="M15 26 30 52H0z"/><path d="M45 26 60 52H30z"/></g></svg>
-  <h1>Zelda Ocarina of Time 2026 Remake Save Editor <span style="font-weight:400;color:var(--muted);font-size:.8rem">v1.2</span><small><span data-t="by"></span> Ernani Zanandrea Dalzotto · <a href="https://github.com/ezdalzotto" target="_blank" rel="noopener">github.com/ezdalzotto</a><span id="folderName"></span></small></h1>
+  <h1>Zelda Ocarina of Time 2026 Remake Save Editor <span style="font-weight:400;color:var(--muted);font-size:.8rem">v1.3</span><small><span data-t="by"></span> Ernani Zanandrea Dalzotto · <a href="https://github.com/ezdalzotto" target="_blank" rel="noopener">github.com/ezdalzotto</a><span id="folderName"></span></small></h1>
   <span class="sp"></span>
   <span id="slotbox" hidden><select id="slot" aria-label="Slot"></select></span>
   <span id="changes"></span>
@@ -154,10 +154,14 @@ header.top{flex-wrap:nowrap}
   <!-- Sem ajudante: modo manual -->
   <div id="manualBox" class="box" hidden>
     <h2 data-t="manualTitle"></h2>
-    <p data-t="manualText"></p>
+    <ol class="steps">
+      <li data-t="step1"></li>
+      <li data-t="step2"></li>
+      <li data-t="step3"></li>
+      <li data-t="step4"></li>
+    </ol>
     <div class="btnrow" style="margin-bottom:12px"><button id="btnFolder" class="primary big" data-t="pickFolder"></button></div>
     <div id="dropZone" class="dropzone"><span data-t="dropHere"></span></div>
-    <p class="sub" style="margin-top:14px;font-size:.86rem" data-t="closeGame"></p>
     <p style="margin:6px 0 0"><button id="btnFiles" class="small" data-t="pickFiles"></button></p>
     <input type="file" id="folderInput" webkitdirectory multiple hidden>
     <input type="file" id="fileInput" multiple accept=".sav" hidden>
@@ -316,6 +320,20 @@ header.top{flex-wrap:nowrap}
   </div>
 </div>
 </main>
+<div id="doneDlg" class="modal" hidden>
+  <div class="modalbox" style="text-align:left;max-width:640px">
+    <h2 data-t="doneTitle" style="text-align:center"></h2>
+    <ol class="steps" style="margin:10px 0">
+      <li data-t="done1"></li>
+      <li><span data-t="done2"></span><br><code id="doneDest" class="mono" style="color:var(--gold2)"></code></li>
+      <li id="doneCheck"></li>
+      <li data-t="done4"></li>
+    </ol>
+    <div class="warn" data-t="doneCloud" style="margin:0 0 10px"></div>
+    <p id="doneOption" class="sub"></p>
+    <div class="btnrow"><button id="doneOk" class="primary" data-t="ok"></button></div>
+  </div>
+</div>
 <div id="saveDlg" class="modal" hidden>
   <div class="modalbox">
     <h2 data-t="saveDlgTitle"></h2>
@@ -365,7 +383,7 @@ const I18N = {
   manualSave: ['manual save', 'save manual'],
   newest: ['most recent', 'mais recente'],
   lastEdited: ['last edited here', 'último editado aqui'],
-  manualTitle: ['Select your save folder', 'Selecione a sua pasta save'],
+  manualTitle: ['Edit your save in 4 steps', 'Edite seu save em 4 passos'],
   manualText: ['The editor finds all your saves inside it.', 'O editor encontra todos os seus saves dentro dela.'],
   pickFiles: ['Choose the files instead', 'Escolher os arquivos em vez da pasta'],
   tabSummary: ['Summary', 'Resumo'], tabStatus: ['Rupees & life', 'Rupias e vida'], tabSupplies: ['Ammo & bags', 'Munição e bolsas'],
@@ -425,7 +443,7 @@ const I18N = {
   optMissing: ['option.sav was not found. It is in the 0400486024DEC000 folder.', 'option.sav não encontrado. Ele fica na pasta 0400486024DEC000.'],
   backupsTitle: ['Automatic backups', 'Backups automáticos'],
   bkTextHelper: ['Before every save, the original files are copied to your Downloads folder. “Restore” writes a copy back into the game folder (the current files are backed up first).', 'Antes de cada gravação, os arquivos originais são copiados para a sua pasta Downloads. “Restaurar” grava a cópia de volta na pasta do jogo (os arquivos atuais são guardados antes).'],
-  bkTextManual: ['Every time you save, your original files are downloaded first as backup_<slot>_<date>_progress.sav / caption.sav. To restore, rename them back to progress.sav / caption.sav and put them in the slot folder.', 'Toda vez que você salva, os arquivos originais são baixados antes como backup_<slot>_<data>_progress.sav / caption.sav. Para restaurar, renomeie de volta para progress.sav / caption.sav e coloque na pasta do slot.'],
+  bkTextManual: ['Back up manually before editing: copy the whole “save” folder somewhere safe. To restore, copy it back.', 'Faça backup manual antes de editar: copie a pasta “save” inteira para um lugar seguro. Para restaurar, copie de volta.'],
   openBackupFolder: ['Open backup folder', 'Abrir pasta de backups'], thDate: ['Date', 'Data'], thFiles: ['Files', 'Arquivos'],
   restore: ['Restore', 'Restaurar'], noBackups: ['No backups yet. One is made automatically on the first save.', 'Nenhum backup ainda. Ele é criado automaticamente na primeira gravação.'],
   confirmRestore: ['Restore the backup from {0}?\nThe current game files will be replaced (and backed up first).', 'Restaurar o backup de {0}?\nOs arquivos atuais do jogo serão substituídos (e guardados antes).'],
@@ -461,17 +479,17 @@ const I18N = {
   filesTitle: ['Files in the game folder (diagnostics)', 'Arquivos na pasta do jogo (diagnóstico)'],
   thSize: ['Size', 'Tamanho'], thModified: ['Modified', 'Modificado'],
   dupSlots: ['Warning: more than one folder named {0} was found ({1}). Make sure you pick the one the game uses.', 'Atenção: encontrei mais de uma pasta chamada {0} ({1}). Confira qual delas o jogo usa.'],
-  fileModified: ['file modified {0}', 'arquivo modificado {0}'],
+  fileModified: ['file date {0}', 'data do arquivo {0}'],
   oldHelper: ['An OLD version of the helper is answering. Close ALL black editor windows, then open Zelda-Ocarina-of-Time-2026-Remake-Save-Editor.bat again.', 'Uma versão ANTIGA do ajudante está respondendo. Feche TODAS as janelas pretas do editor e abra de novo o Zelda-Ocarina-of-Time-2026-Remake-Save-Editor.bat.'],
   checkFolder: ['Check that this is the same folder your emulator uses: in the emulator, right-click the game → Open Save Data Location.', 'Confira se é a mesma pasta que o seu emulador usa: no emulador, clique com o botão direito no jogo → Abrir local dos dados salvos.'],
   newestSave: ['latest save {0}', 'último save {0}'],
   orManualFiles: ['Or edit files manually (like the first version): pick progress.sav and caption.sav, and the edited files are downloaded for you to copy back.', 'Ou edite os arquivos manualmente (como na primeira versão): escolha progress.sav e caption.sav e os editados são baixados para você copiar de volta.'],
   manualBtn: ['Pick files manually…', 'Escolher arquivos manualmente…'],
   compareHint: ['Tip: in-game “Slot 1” may be the slot_00 folder.', 'Dica: o “Slot 1” do jogo pode ser a pasta slot_00.'],
-  step1: ['Stop the game in your emulator (Emulation → Stop).', 'Pare o jogo no emulador (Emulação → Parar).'],
-  step2: ['Open the save folder: in the emulator, right-click the game → Open Save Data Location, then open the slot folder (slot_00, slot_01…).', 'Abra a pasta do save: no emulador, clique com o botão direito no jogo → Abrir local dos dados salvos, e entre na pasta do slot (slot_00, slot_01…).'],
-  step3: ['Drag progress.sav and caption.sav here (or the whole slot folder), or click the button below.', 'Arraste o progress.sav e o caption.sav para cá (ou a pasta inteira do slot), ou clique no botão abaixo.'],
-  step4: ['Edit, click “Save” and copy the edited files back into the same slot folder, replacing the old ones.', 'Edite, clique em “Salvar” e copie os arquivos editados de volta para a mesma pasta do slot, substituindo os antigos.'],
+  step1: ['Close the game and turn off cloud saves (e.g. Steam Cloud). Otherwise the old save comes back.', 'Feche o jogo e desligue o save na nuvem (ex.: Steam Cloud). Senão o save antigo volta.'],
+  step2: ['Find your save folder. It is always called “save” (e.g. AppData\\Roaming\\<game>\\save, Documents, the game folder or …\\user\\save).', 'Encontre sua pasta de save. Ela sempre se chama “save” (ex.: AppData\\Roaming\\<jogo>\\save, Documentos, a pasta do jogo ou …\\user\\save).'],
+  step3: ['Make a backup: copy the whole “save” folder somewhere safe.', 'Faça backup: copie a pasta “save” inteira para um lugar seguro.'],
+  step4: ['Select the “save” folder below. The editor finds your slots.', 'Selecione a pasta “save” abaixo. O editor encontra os seus slots.'],
   dropHere: ['or drag the save folder here', 'ou arraste a pasta save para cá'],
   whereSaves: ['The save folder usually ends with …\\user\\save\\0000000000000000\\<user id>\\0400486024DEC000\\slot_XX. Its location depends on your emulator (for example AppData or the emulator folder).', 'A pasta do save normalmente termina em …\\user\\save\\0000000000000000\\<id do usuário>\\0400486024DEC000\\slot_XX. O local depende do emulador (por exemplo, AppData ou a pasta do emulador).'],
   saveDlgTitle: ['Save the edited files', 'Salvar os arquivos editados'],
@@ -483,13 +501,20 @@ const I18N = {
   noProgressInFolder: ['There is no progress.sav in this folder. Is it really the slot folder?\nWrite the files here anyway?', 'Não há progress.sav nesta pasta. É mesmo a pasta do slot?\nGravar os arquivos aqui mesmo assim?'],
   savedFolder: ['Done! Saved into “{0}”. Start the game and load the slot.', 'Pronto! Salvo em “{0}”. Abra o jogo e carregue o slot.'],
   folderBlocked: ['The browser could not use that folder ({0}). Use “Download” and copy the files manually.', 'O navegador não conseguiu usar essa pasta ({0}). Use “Baixar” e copie os arquivos manualmente.'],
-  optionDownloaded: ['option.sav was downloaded too: put it in {0}.', 'O option.sav também foi baixado: coloque-o em {0}.'],
+  optionDownloaded: ['option.sav was downloaded too: paste it into {0}.', 'O option.sav também foi baixado: cole em {0}.'],
   rupeesHint: ['Your wallet holds {0}. Type more and the wallet is upgraded automatically (up to {1}).', 'Sua carteira comporta {0}. Digite mais e a carteira é melhorada automaticamente (até {1}).'],
   walletUpgraded: ['Wallet upgraded to {0} ({1}) to fit the rupees.', 'Carteira melhorada para {0} ({1}) para caber as rupias.'],
   pickFolder: ['Select the save folder', 'Selecionar a pasta save'],
   closeGame: ['Close the game before editing. Your original files are backed up automatically.', 'Feche o jogo antes de editar. Seus arquivos originais são guardados automaticamente.'],
-  lastSaved: ['Last save: copy progress.sav and caption.sav into {0}', 'Último salvamento: copie o progress.sav e o caption.sav para {0}'],
+  lastSaved: ['Last save ({1}): paste progress.sav and caption.sav into {0}', 'Último salvamento ({1}): cole o progress.sav e o caption.sav em {0}'],
   sameFolder: ['the same folder you took them from', 'a mesma pasta de onde você os tirou'],
+  doneTitle: ['Files downloaded — now paste them', 'Arquivos baixados — agora cole'],
+  done1: ['Open your Downloads folder: progress.sav and caption.sav are there. If the browser renamed them (“progress (1).sav”), rename them.', 'Abra a pasta Downloads: o progress.sav e o caption.sav estão lá. Se o navegador renomeou (“progress (1).sav”), renomeie.'],
+  done2: ['Paste them into this folder, choosing “Replace”:', 'Cole nesta pasta, escolhendo “Substituir”:'],
+  done3: ['Check: in that folder, “Date modified” of progress.sav must now show today at about {0}. If it shows an old time, the file was not replaced.', 'Confira: nessa pasta, a “Data de modificação” do progress.sav deve mostrar hoje, por volta de {0}. Se mostrar um horário antigo, o arquivo não foi substituído.'],
+  done4: ['Open the game and load the same slot.', 'Abra o jogo e carregue o mesmo slot.'],
+  doneCloud: ['Changes gone in the game? Look at “Date modified” again after opening the game. If it went back to an old time, a cloud sync (Steam Cloud, launcher) restored the old save: turn it off and paste again.', 'A mudança sumiu no jogo? Confira a “Data de modificação” de novo depois de abrir o jogo. Se voltou para um horário antigo, a nuvem (Steam Cloud, launcher) restaurou o save antigo: desligue e cole de novo.'],
+  ok: ['OK', 'OK'],
   loadHint: ['Now start the game and load {0}.', 'Agora abra o jogo e carregue o {0}.'],
 };
 let LANG = 'en';
@@ -558,9 +583,9 @@ function parseSave(bytes, expectedHdr) {
 }
 function classify(bytes) {
   const s = parseSave(bytes);
-  if (s.hdr === PROGRESS_HDR) return 'progress';
-  if (s.hdr === SMALL_HDR && s.has(0x63696A32)) return 'caption';
-  if (s.hdr === SMALL_HDR && s.has(0xA2DCDC9D)) return 'option';
+  if (s.has(0x63696A32)) return 'caption';
+  if (s.has(0xA77921D7) && s.has(0x3E42AFFA)) return 'progress';
+  if (s.has(0xA2DCDC9D)) return 'option';
   return null;
 }
 
@@ -915,7 +940,7 @@ async function renderDiag() {
 const dirname = p => { const i = p.lastIndexOf('/'); return i < 0 ? '' : p.slice(0, i + 1); };
 function slotMeta(slot) {
   try {
-    const c = parseSave(slot.caption.bytes, SMALL_HDR), p = parseSave(slot.progress.bytes, PROGRESS_HDR);
+    const c = parseSave(slot.caption.bytes), p = parseSave(slot.progress.bytes);
     const ci = h => c.has(h) ? c.int(h) : 0;
     const date = new Date(ci(0x9811A3F7), ci(0xDFD840D3) - 1, ci(0xBD46F485), ci(0x23F3D75E), ci(0x27853BF7));
     const v = readVitals(p, isLegacyMagic(p));
@@ -987,18 +1012,18 @@ function updateFolderName() {
 
 function loadSlot(i) {
   const s = st.slots[i];
-  const p = parseSave(s.progress.bytes.slice(), PROGRESS_HDR);
-  const c = parseSave(s.caption.bytes.slice(), SMALL_HDR);
+  const p = parseSave(s.progress.bytes.slice());
+  const c = parseSave(s.caption.bytes.slice());
   let o = null;
-  if (s.option) { try { o = parseSave(s.option.bytes.slice(), SMALL_HDR); if (!o.has(VOICE)) o = null; } catch { o = null; } }
+  if (s.option) { try { o = parseSave(s.option.bytes.slice()); if (!o.has(VOICE)) o = null; } catch { o = null; } }
   st.slot = s; st.p = p; st.c = c; st.o = o;
-  st.orig = { p: parseSave(s.progress.bytes.slice(), PROGRESS_HDR), c: parseSave(s.caption.bytes.slice(), SMALL_HDR), o: o ? parseSave(s.option.bytes.slice(), SMALL_HDR) : null };
+  st.orig = { p: parseSave(s.progress.bytes.slice()), c: parseSave(s.caption.bytes.slice()), o: o ? parseSave(s.option.bytes.slice()) : null };
   st.legacy = isLegacyMagic(p);
   st.flagPage = 0; st.advPage = 0;
   LS.set('oot-last-slot', s.label);
   $('landing').hidden = true; $('app').hidden = false;
   $('btnSave').hidden = false; $('btnUndo').hidden = false; $('slotbox').hidden = false;
-  $('srcinfo').textContent = !st.dir ? prettyPath(dirname(s.progress.path)) || s.progress.path : (st.dir ? st.dir.root.replace(/[\\/]$/, '') + (st.dir.root.includes('\\') ? '\\' : '/') : '') + s.progress.path.replace(/\//g, st.dir && st.dir.root.includes('\\') ? '\\' : '/');
+  $('srcinfo').textContent = !st.dir ? (prettyPath(dirname(s.progress.path)) || s.progress.path) + (s.progress.mtime ? '  ·  ' + t('fileModified', s.progress.mtime) : '') : (st.dir ? st.dir.root.replace(/[\\/]$/, '') + (st.dir.root.includes('\\') ? '\\' : '/') : '') + s.progress.path.replace(/\//g, st.dir && st.dir.root.includes('\\') ? '\\' : '/');
   renderWarnings();
   renderAll();
 }
@@ -1333,7 +1358,7 @@ async function save() {
     registerInventory(p, CAT.registrations);
     const issues = validateSlot(p);
     if (issues.length && !confirm(t('confirmIssues', issues.join('\n• ')))) return;
-    parseSave(p.bytes.slice(), PROGRESS_HDR); parseSave(c.bytes.slice(), SMALL_HDR);
+    parseSave(p.bytes.slice()); parseSave(c.bytes.slice());
     const out = [];
     if (bytesDiffer(p.bytes, slot.progress.bytes)) out.push([slot.progress, p.bytes]);
     if (bytesDiffer(c.bytes, slot.caption.bytes)) out.push([slot.caption, c.bytes]);
@@ -1353,33 +1378,13 @@ async function save() {
       slot.meta = slotMeta(slot);
       toast(t('savedHelper', paths.join('\n')) + '\n' + t('loadHint', slot.label), 12000);
     } else {
-      const choice = await askSaveMode();
-      if (!choice) return;
-      let dir = null;
-      if (choice === 'folder') {
-        try { dir = await showDirectoryPicker({ id: 'oot-slot', mode: 'readwrite' }); }
-        catch (e) { if (e.name !== 'AbortError') toast(t('folderBlocked', e.message), 9000); return; }
-        let hasProgress = true;
-        try { await dir.getFileHandle('progress.sav'); } catch { hasProgress = false; }
-        if (!hasProgress && !confirm(t('noProgressInFolder'))) return;
-      }
-      const tag = (slot.label === 'Save' ? 'slot' : slot.label) + '_' + stamp();
-      for (const [file] of out) download(file.bytes, 'backup_' + tag + '_' + file.role + '.sav');
-      await new Promise(r => setTimeout(r, 500));
-      let optionNote = '';
-      for (const [file, data] of out) {
-        if (dir && file.role !== 'option') {
-          const w = await (await dir.getFileHandle(file.role + '.sav', { create: true })).createWritable();
-          await w.write(data); await w.close();
-        } else {
-          download(data, file.role + '.sav');
-          if (dir) optionNote = '\n' + t('optionDownloaded', prettyPath(dirname(file.path)));
-        }
-      }
+      for (const [file, data] of out) { download(data, file.role + '.sav'); await new Promise(r => setTimeout(r, 300)); }
       for (const [file, data] of out) file.bytes = data.slice();
       const dest = prettyPath(dirname(slot.progress.path)) || t('sameFolder');
-      if (!dir) st.lastSaveNote = t('lastSaved', dest);
-      toast((dir ? t('savedFolder', dir.name) : t('savedManual', dest)) + optionNote, 20000);
+      const now = new Date(), hhmm = pad(now.getHours()) + ':' + pad(now.getMinutes());
+      const optionOut = out.some(([f]) => f.role === 'option') ? '\n' + t('optionDownloaded', prettyPath(dirname(slot.option.path)) || t('sameFolder')) : '';
+      st.lastSaveNote = t('lastSaved', dest, hhmm);
+      showAfterSave(dest, hhmm, optionOut);
     }
     loadSlot(st.slots.indexOf(slot));
   } catch (e) { toast(t('saveErr', e.message), 9000); }
@@ -1397,6 +1402,12 @@ async function restoreBackup(b, d) {
 }
 
 /* ---------- Manual mode ---------- */
+function showAfterSave(dest, hhmm, optionOut) {
+  $('doneDest').textContent = dest;
+  $('doneCheck').textContent = t('done3', hhmm);
+  $('doneOption').textContent = optionOut.trim();
+  $('doneDlg').hidden = false;
+}
 function askSaveMode() {
   return new Promise(res => {
     const dlg = $('saveDlg');
@@ -1422,7 +1433,7 @@ async function filesFromDrop(dt) {
   for (const e of entries) await walk(e, '', 0);
   if (!entries.length) for (const f of dt.files) files.push({ f, path: f.name });
   const out = [];
-  for (const { f, path } of files) if ((path.includes('/') ? SAVE_NAME.test(f.name) : /\.sav$/i.test(f.name)) && f.size <= 4 << 20) out.push({ path, name: f.name, bytes: new Uint8Array(await f.arrayBuffer()), handle: null });
+  for (const { f, path } of files) if ((path.includes('/') ? SAVE_NAME.test(f.name) : /\.sav$/i.test(f.name)) && f.size <= 4 << 20) out.push({ path, name: f.name, bytes: new Uint8Array(await f.arrayBuffer()), handle: null, mtime: fmtDate(new Date(f.lastModified)) });
   return out;
 }
 function openManualFiles(list) {
@@ -1440,7 +1451,7 @@ async function collectFromFileList(files) {
     const rel = f.webkitRelativePath || '';
     if (rel ? !SAVE_NAME.test(f.name) : !/\.sav$/i.test(f.name)) continue;
     if (f.size > 4 << 20) continue;
-    out.push({ path: rel || f.name, name: f.name, bytes: new Uint8Array(await f.arrayBuffer()), handle: null });
+    out.push({ path: rel || f.name, name: f.name, bytes: new Uint8Array(await f.arrayBuffer()), handle: null, mtime: fmtDate(new Date(f.lastModified)) });
   }
   return out;
 }
@@ -1507,6 +1518,7 @@ function wire() {
   $('btnManual2').addEventListener('click', () => { enterManual(); $('fileInput').click(); });
   $('fileInput').addEventListener('change', async e => { openManualFiles(await collectFromFileList(e.target.files)); e.target.value = ''; });
   $('btnFolder').addEventListener('click', () => $('folderInput').click());
+  $('doneOk').addEventListener('click', () => { $('doneDlg').hidden = true; });
   $('folderInput').addEventListener('change', async e => { setMsg('manualMsg', t('reading')); openManualFiles(await collectFromFileList(e.target.files)); e.target.value = ''; });
   const dz = $('dropZone');
   for (const ev of ['dragenter', 'dragover']) document.addEventListener(ev, e => { if (!$('manualBox').hidden) { e.preventDefault(); dz.classList.add('over'); } });
